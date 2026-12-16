@@ -1,0 +1,128 @@
+{
+  "info": {
+    "_postman_id": "101a1666-9067-4b2a-8144-862e4d58841d",
+    "name": "MATalogics Lead Management API",
+    "description": "Complete Lead Management API - Create, Get, Update and Delete Leads using n8n and Google Sheets.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "7024611"
+  },
+  "item": [
+    {
+      "name": "1. Create Lead",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ali Hassan\",\n  \"email\": \"ali.hassan@gmail.com\",\n  \"phone\": \"+923001234567\",\n  \"company\": \"Tech Solutions Pakistan\",\n  \"interest\": \"AI Chatbot Development\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/create-lead",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "create-lead"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get All Leads",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/get-leads",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "get-leads"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. Update Lead",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ali.hassan@gmail.com\",\n  \"phone\": \"+923111111111\",\n  \"company\": \"Tech Solutions Pakistan Pvt Ltd\",\n  \"interest\": \"AI Agents and Automation\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/update-lead",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "update-lead"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Delete Lead",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ali.hassan@gmail.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/delete-lead",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "delete-lead"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://mahmed236b.app.n8n.cloud/webhook-test",
+      "type": "string"
+    }
+  ]
+}

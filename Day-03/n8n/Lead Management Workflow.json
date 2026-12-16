@@ -1,0 +1,669 @@
+{
+  "name": "Lead Management Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "create-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "6aec5da7-e069-44ba-9c08-6f4f0ced89e1",
+      "name": "Creat lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        32
+      ],
+      "webhookId": "78a575e9-4f06-4b26-845c-ee281cb5bc6e"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst body = $json.body ?? $json;\n\nconst required = [\n  \"name\",\n  \"email\",\n  \"phone\",\n  \"company\",\n  \"interest\"\n];\n\nconst missing = required.filter(\n  field => !body[field] ||\n  String(body[field]).trim() === \"\"\n);\n\nif (missing.length) {\n  throw new Error(\n    \"Missing required fields: \" + missing.join(\", \")\n  );\n}\n\nreturn {\n  json: {\n    Name: body.name,\n    Email: body.email,\n    Phone: body.phone,\n    Company: body.company,\n    Interest: body.interest,\n    \"Created At\": new Date().toISOString()\n  }\n};\n"
+      },
+      "id": "616cbdfd-d29d-46ae-ad35-db476c5295ae",
+      "name": "Validate Lead Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0",
+          "mode": "list",
+          "cachedResultName": "CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "          NAME": "={{$json.Name}}",
+            "             EMAIL": "={{$json.Email}}",
+            "        PHONE": "={{$json.Phone}}",
+            "        INTEREST": "={{$json.Interest}}",
+            "       COMPANY": "={{$json.Company}}",
+            "     CREATED AT": "={{$json[\"Created At\"]}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "          NAME",
+              "displayName": "          NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "             EMAIL",
+              "displayName": "             EMAIL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "        PHONE",
+              "displayName": "        PHONE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "       COMPANY",
+              "displayName": "       COMPANY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "        INTEREST",
+              "displayName": "        INTEREST",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "     CREATED AT",
+              "displayName": "     CREATED AT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "1d05858d-5e20-47d1-9073-4a16a84e6806",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        32
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iwiFjeElZSxQlZ5U",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"Lead created successfully\"\n}",
+        "options": {
+          "responseCode": "={{ 201 }}"
+        }
+      },
+      "id": "303f8cc3-8ec7-4769-a452-7c22e7a92c2f",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "PUT",
+        "path": "update-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "4f2de7c1-8b4b-4c7d-96be-ad6699d07f0a",
+      "name": "Update lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "d9783c27-88ae-4872-ab6e-267debf36dab"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0",
+          "mode": "list",
+          "cachedResultName": "CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "             EMAIL",
+              "lookupValue": "={{$json.body.email}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8303be5d-2257-4ebf-b665-9856510bd7eb",
+      "name": "Get row(s) in sheet1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        400
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iwiFjeElZSxQlZ5U",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0",
+          "mode": "list",
+          "cachedResultName": "CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "             EMAIL": "={{$json.body.email}}",
+            "        PHONE": "=Webhook body phone",
+            "       COMPANY": "=Webhook body company",
+            "        INTEREST": "=Webhook body interest"
+          },
+          "matchingColumns": [
+            "             EMAIL"
+          ],
+          "schema": [
+            {
+              "id": "          NAME",
+              "displayName": "          NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "             EMAIL",
+              "displayName": "             EMAIL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "        PHONE",
+              "displayName": "        PHONE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "       COMPANY",
+              "displayName": "       COMPANY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "        INTEREST",
+              "displayName": "        INTEREST",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "     CREATED AT",
+              "displayName": "     CREATED AT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "008b8921-3ab0-41d4-9ca0-f5d3d26b0c8f",
+      "name": "Update row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        400
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iwiFjeElZSxQlZ5U",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"Lead updated successfully\"\n}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "a338aefc-f4d3-4fd1-87b6-f4112b6419a8",
+      "name": "Respond to Webhook2",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "DELETE",
+        "path": "delete-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "49a254ec-7d5d-4517-adb1-c44c2b15035a",
+      "name": "Delete lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        592
+      ],
+      "webhookId": "ab6100ac-90ba-42c2-89db-7ff98a3cbf45"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0",
+          "mode": "list",
+          "cachedResultName": "CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "             EMAIL",
+              "lookupValue": "={{$json.body.email}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7baf05ef-87be-4e3e-8595-73aead502388",
+      "name": "Get row(s) in sheet2",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        592
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iwiFjeElZSxQlZ5U",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0",
+          "mode": "list",
+          "cachedResultName": "CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit#gid=0"
+        }
+      },
+      "id": "b9a787b1-9452-4823-ac1c-63788848061a",
+      "name": "Delete rows or columns from sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        592
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YCyuKZ7HmNINmJVT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"Lead deleted successfully\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "64620890-831b-4596-9f8c-8bbd2047dfc5",
+      "name": "Respond to Webhook3",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "path": "get-leads",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "6952b982-2368-474a-8c0a-555e05100357",
+      "name": "Get lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        208
+      ],
+      "webhookId": "68bb9806-47d4-4540-8d57-adf12a1a8f19"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0",
+          "mode": "list",
+          "cachedResultName": "CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nGUH843a7exF-RPtqtpPR9lrYkH8TOQCqc46V2EGkW0/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "9ec846d4-8a21-4987-b037-40d66d875064",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        208
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iwiFjeElZSxQlZ5U",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $input.all().map(item => item.json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a40b504a-76c3-4ae8-a9e6-4662febe6667",
+      "name": "Respond to Webhook1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        208
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Creat lead": {
+      "main": [
+        [
+          {
+            "node": "Validate Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update lead": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete lead": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Delete rows or columns from sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows or columns from sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get lead": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e028ded6-4587-4495-ba85-ec8a49002ad3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "545f20a32a4a989fb5c546ca7e00384212f8269a3176c63ed22f188c1014e834"
+  },
+  "nodeGroups": [],
+  "id": "2vgXkWORMP2FWyYB",
+  "tags": []
+}
